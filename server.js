@@ -22,9 +22,12 @@ const query=(sql,params=[])=>pool.query(sql,params);
 
 async function migrate(){
   await query(await fs.readFile(path.join(here,'schema.sql'),'utf8'));
-  if(process.env.ADMIN_EMAIL&&process.env.ADMIN_PASSWORD){
+  const demo=process.env.DEMO_MODE==='true';
+  const adminEmail=process.env.ADMIN_EMAIL||(demo?'admin@prefectura.prueba':'');
+  const adminPassword=process.env.ADMIN_PASSWORD||(demo?'PrefecturaPrueba2026!':'');
+  if(adminEmail&&adminPassword){
     const exists=await query("SELECT 1 FROM users WHERE role='admin' LIMIT 1");
-    if(!exists.rowCount) await query('INSERT INTO users(name,email,password_hash,role) VALUES($1,$2,$3,$4)',['Administrador escolar',process.env.ADMIN_EMAIL.toLowerCase(),await bcrypt.hash(process.env.ADMIN_PASSWORD,12),'admin']);
+    if(!exists.rowCount) await query('INSERT INTO users(name,email,password_hash,role) VALUES($1,$2,$3,$4)',[demo?'Administrador de prueba':'Administrador escolar',adminEmail.toLowerCase(),await bcrypt.hash(adminPassword,12),'admin']);
   }
 }
 function sign(user){return jwt.sign({id:user.id,role:user.role},secret,{expiresIn:'12h'});}
