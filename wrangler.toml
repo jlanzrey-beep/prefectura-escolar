@@ -1,0 +1,13 @@
+name = "prefectura-escolar-prueba"
+main = "worker.mjs"
+compatibility_date = "2026-12-17"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "prefectura-escolar-prueba-db"
+database_id = "bdf632e3-6c32-46e9-a33b-59727cd3e3c5"
