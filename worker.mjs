@@ -10,7 +10,7 @@ const json=v=>{try{return JSON.parse(v||'[]')}catch{return []}};
 const response=(data,status=200,headers={})=>new Response(typeof data==='string'?data:JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8',...headers}});
 const bad=(message,status=400)=>Object.assign(new Error(message),{status});
 
-async function hash(password,salt=crypto.getRandomValues(new Uint8Array(16))){const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);return `pbkdf2:${btoa(String.fromCharCode(...salt))}:${btoa(String.fromCharCode(...new Uint8Array(bits)))}`;}
+async function hash(password,salt=crypto.getRandomValues(new Uint8Array(16))){const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},key,256);return `pbkdf2:${btoa(String.fromCharCode(...salt))}:${btoa(String.fromCharCode(...new Uint8Array(bits)))}`;}
 async function verify(password,stored){const [,salt,expected]=String(stored).split(':');if(!salt||!expected)return false;return (await hash(password,Uint8Array.from(atob(salt),c=>c.charCodeAt(0)))).split(':')[2]===expected;}
 const b64=v=>btoa(String.fromCharCode(...encoder.encode(JSON.stringify(v)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=v=>JSON.parse(decoder.decode(Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((v.length+3)%4)),c=>c.charCodeAt(0))));
