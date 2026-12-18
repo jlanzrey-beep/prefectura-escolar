@@ -1,18 +1,23 @@
 services:
   - type: web
-    name: prefectura-escolar
+    name: prefectura-escolar-prueba
     runtime: node
     plan: free
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: prefectura-escolar-prueba-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false
+      - key: DEMO_MODE
+        value: "true"
+databases:
+  - name: prefectura-escolar-prueba-db
+    databaseName: prefectura_escolar_prueba
+    user: prefectura_prueba
+    plan: free
